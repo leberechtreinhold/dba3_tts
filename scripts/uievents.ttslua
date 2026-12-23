@@ -13,6 +13,10 @@ function slider_BWs_changed(player, value, id)
         g_bw_movement = 3
     end
 
+    -- The printed 0 and 4 BW ticks are 85 UI units either side of centre.
+    local x = (g_bw_movement - 2) * 42.5
+    UI.setAttribute('movement_diamond', 'offsetXY', string.format('%.2f 113', x))
+
     -- It's undocumented, but changing the value of the button does not update
     -- the button_move_forward
     -- Instead we have to change the undocumented text attribute, but we still
@@ -109,154 +113,109 @@ function on_load_army(player, value, id)
     UI.setAttribute('button_create_army', 'interactable', true)
 end
 
-function get_initial_army()
-    local book = nil
-    local army = nil
+local army_books = { 'I', 'II', 'III', 'IV' }
+local credits_open = false
+g_book_selected = 'Book I'
+g_army_selected = ''
+g_filter_armies_models = false
 
-    if g_filter_armies_models then
-        g_book_selected = get_first_book_with_models()
-        book = armies[g_book_selected]
-
-        g_army_selected = get_first_army_with_models(g_book_selected)
-        army = armies[g_book_selected][g_army_selected]
-    else
-        g_book_selected = first_key_table(armies)
-        book = armies[g_book_selected]
-
-        g_army_selected = first_key_table(book)
-        army = armies[g_book_selected][g_army_selected]
-    end
-    return book, army
+local function set_credits_open(open)
+    credits_open = open
+    local height = open and 684 or 596
+    UI.setAttribute('panel_dba_troop_selection_bg', 'height', height)
+    UI.setAttribute('panel_dba_troop_selection', 'height', height)
+    UI.setAttribute('army_parchment', 'image', open and 'army_credits' or 'army_manuscript')
+    UI.setAttribute('army_credit_panel', 'active', open)
 end
 
-g_filter_armies_models = false
-function on_filter_models(player, value, id)
-    g_filter_armies_models = value == "True"
+function on_toggle_model_credits(player, value, id)
+    set_credits_open(not credits_open)
+    if credits_open then
+        update_authors_text(armies[g_book_selected][g_army_selected])
+    end
+end
 
-    local book, army = get_initial_army()
+local function show_army_details()
+    local army = armies[g_book_selected][g_army_selected]
+    UI.setValue('army_aggression', tostring(army.data.aggresiveness))
+    UI.setValue('army_terrain', army.data.terrain)
+    UI.setValue('army_bases', is_plain_army(g_army_selected) and 'Flat' or 'Models')
+    if credits_open then update_authors_text(army) end
+end
 
-    Logger.debug('Selected army is ' .. g_army_selected)
-    on_next_frame(function()
-        UI.setAttribute('toggle_filter_modes', 'isOn', g_filter_armies_models)
-        on_next_frame(function()
-            update_book_menu(1)
-            on_next_frame(function()
-                update_armies_menu(book, 1)
-                on_next_frame(function()
-                    update_authors_text(army)
-                end)
-            end)
-        end)
-    end)
+local function refresh_army_menu()
+    -- Changing any dropdown rebuilds the XML. Set all selections in one pass.
+    local xml = UI.getXmlTable()
+    local function element(id)
+        return find_ui_element_list(xml, id)
+    end
+    for _, numeral in ipairs(army_books) do
+        local book = 'Book ' .. numeral
+        local enabled = not g_filter_armies_models or book_has_an_army_with_models(book)
+        element('army_book_' .. numeral).attributes.interactable = enabled
+        element('selected_book_' .. numeral).attributes.active = book == g_book_selected
+    end
+    element('toggle_filter_modes').attributes.isOn = g_filter_armies_models
+    local options = army_options(g_book_selected, g_filter_armies_models)
+    local selected = 1
+    for i, name in ipairs(options) do
+        if name == g_army_selected then selected = i end
+    end
+    g_army_selected = options[selected]
+    set_options_dropdown(element('dropdown_army'), options, selected)
+    for id, choice in pairs({dropdown_playercolor = g_color_spawn_army_selected,
+                             dropdown_command = g_command_spawn_army_selected}) do
+        for _, option in ipairs(element(id).children) do
+            option.attributes = {selected = option.value == choice}
+        end
+    end
+    UI.setXmlTable(xml)
+    Wait.frames(function()
+        set_credits_open(credits_open)
+        show_army_details()
+    end, 1)
 end
 
 function create_army_options_menu(player, value, id)
-    local status = UI.getAttribute('panel_dba_troop_selection', 'active')
-    if status == 'True' then
-        -- Ignore, the user is clicking despite the menu already being there
-        return
-    end
-
-    local book, army = get_initial_army()
-
-    Logger.debug('Selected army is ' .. g_army_selected)
-    update_book_menu(1)
-    on_next_frame(function()
-        UI.setAttribute('panel_dba_troop_selection_bg', 'active', true)
-        UI.setAttribute('panel_dba_troop_selection_bg', 'visibility', player.color)
-        UI.setAttribute('panel_dba_troop_selection', 'active', true)
-        UI.setAttribute('panel_dba_troop_selection', 'visibility', player.color)
+    if UI.getAttribute('panel_dba_troop_selection', 'active') == 'True' then return end
+    credits_open = false
+    refresh_army_menu()
+    Wait.frames(function()
+        for _, panel in ipairs({'panel_dba_troop_selection_bg', 'panel_dba_troop_selection'}) do
+            UI.setAttribute(panel, 'visibility', player.color)
+            UI.setAttribute(panel, 'active', true)
+        end
         UI.setAttribute('button_create_army', 'interactable', false)
-
-        on_next_frame(function()
-            update_armies_menu(book, 1)
-            on_next_frame(function()
-                update_authors_text(army)
-                on_next_frame(function()
-                    update_player_color_menu(g_color_spawn_army_selected == 'Red')
-                    on_next_frame(function()
-                        update_player_command(g_command_spawn_army_selected)
-                    end)
-                end)
-            end)
-        end)
-    end)
+    end, 1)
 end
 
-g_book_selected = ''
-function on_book_selected(player, value, id)
-    g_book_selected = value
-    local i = 1
-    local selected_book_index = 1
-    for book_name, book_armies in pairs(armies) do
-        if not g_filter_armies_models then
-            if book_name == g_book_selected then
-                selected_book_index = i
-            end
-            i = i + 1
-        end
-
-        if g_filter_armies_models
-            and book_has_an_army_with_models(book_name) then
-
-            if book_name == g_book_selected then
-                selected_book_index = i
-            end
-            i = i + 1
-        end
-    end
-
-    -- Get the current army
-    if not g_filter_armies_models then
-        g_army_selected = first_key_table(armies[g_book_selected])
-    else
-        local book = armies[g_book_selected]
-        for army_name,_ in pairs(book) do
-            if not str_has_substr(army_name, '(Plain)') then
-                g_army_selected = army_name
+function on_filter_models(player, value, id)
+    local filter = value == 'True'
+    if filter == g_filter_armies_models then return end
+    if filter and not book_has_an_army_with_models(g_book_selected) then
+        for _, numeral in ipairs(army_books) do
+            if book_has_an_army_with_models('Book ' .. numeral) then
+                g_book_selected = 'Book ' .. numeral
                 break
             end
         end
     end
-    local army = armies[g_book_selected][g_army_selected]
-
-    Logger.debug('Selected army is ' .. g_army_selected)
-    on_next_frame(function()
-        update_book_menu(selected_book_index)
-        on_next_frame(function()
-            update_armies_menu(armies[g_book_selected], 1)
-            on_next_frame(function()
-                update_player_color_menu(g_color_spawn_army_selected == 'Red')
-                on_next_frame(function()
-                    update_authors_text(army)
-                    on_next_frame(function()
-                        update_player_command(g_command_spawn_army_selected)
-                    end)
-                end)
-            end)
-        end)
-    end)
+    g_filter_armies_models = filter
+    refresh_army_menu()
 end
 
-g_army_selected = ''
+function on_book_selected(player, value, id)
+    local book = 'Book ' .. id:match('^army_book_(%u+)$')
+    if not armies[book] or book == g_book_selected then return end
+    if g_filter_armies_models and not book_has_an_army_with_models(book) then return end
+    g_book_selected = book
+    refresh_army_menu()
+end
+
 function on_army_selected(player, value, id)
+    if not armies[g_book_selected][value] then return end
     g_army_selected = value
-    local army = armies[g_book_selected][g_army_selected]
-
-    Logger.debug('Selected army is ' .. g_army_selected)
-    update_authors_text(army)
-
-    if str_has_substr(g_army_selected, "(Plain)") then
-        UI.setValue('text_ag_terr',
-            'Aggresiveness: ' .. army['data']['aggresiveness']
-            .. ', Terrain: ' .. army['data']['terrain']
-            .. ', Flat bases')
-    else
-        UI.setValue('text_ag_terr',
-            'Aggresiveness: ' .. army['data']['aggresiveness']
-            .. ', Terrain: ' .. army['data']['terrain']
-            .. ', Bases with models')
-    end
+    show_army_details()
 end
 
 g_color_spawn_army_selected = 'Red'
@@ -306,14 +265,6 @@ g_zoc_enabled = false
 function on_toggle_zoc(player, value, id)
     g_zoc_enabled = value == "True"
 
-    if g_zoc_enabled then
-        UI.setValue('toggle_zoc', 'Show TZ')
-        UI.setAttribute('toggle_zoc', 'text', 'Show TZ')
-    else
-        UI.setValue('toggle_zoc', 'Do not show TZ')
-        UI.setAttribute('toggle_zoc', 'text', 'Do not show TZ')
-    end
-
     -- Make it consistent for all players
     Logger.debug('Adding coroutine on_toggle_zoc')
     on_next_frame(function()
@@ -327,18 +278,12 @@ function on_toggle_deployment_lines(player, value, id)
     g_deployment_lines_enabled = value == "True"
 
     if g_deployment_lines_enabled then
-        UI.setValue('toggle_deployment_lines', 'Show deployment rulers')
-        UI.setAttribute('toggle_deployment_lines', 'text', 'Show deployment rulers')
-
         if g_current_table == nil then
             Logger.error('There\'s no table so deployment lines will have no effect. Please reenable when you spawned the table.')
         else
             draw_deployment_lines()
         end
     else
-        UI.setValue('toggle_deployment_lines', 'Do not show rulers')
-        UI.setAttribute('toggle_deployment_lines', 'text', 'Do not show rulers')
-
         if g_current_table ~= nil then
             remove_deployment_lines()
         end
@@ -351,11 +296,19 @@ function on_toggle_deployment_lines(player, value, id)
     end)
 end
 
+local function show_landscape_selection()
+    for i = 0, 5 do
+        UI.setAttribute('selected_landscape_' .. i, 'active', i == g_current_table_type)
+    end
+end
+
 function on_create_table_menu(player, value, id)
     TerrainManager:set_use_3d_terrain(Settings.default_use_3d_terrain)
     g_is_double_dba = false
     UI.setAttribute('panel_dba_table_selection_bg', 'active', true)
     UI.setAttribute('panel_dba_table_selection_bg', 'visibility', player.color)
+    show_landscape_selection()
+    UI.setAttribute('toggle_double_dba', 'isOn', g_is_double_dba)
     UI.setAttribute('toggle_3dterrain', 'isOn', TerrainManager:is_use_3d_terrain())
     UI.setAttribute('panel_dba_table_selection', 'active', true)
     UI.setAttribute('panel_dba_table_selection', 'visibility', player.color)
@@ -390,12 +343,15 @@ function on_toggle_3dterrain(player, value, id)
 end
 
 g_current_table_type = 0
-function on_toggle_table_type(player, value, id)
-    g_current_table_type = tonumber(value)
+function on_select_landscape(player, value, id)
+    local index = tonumber(id:match('^landscape_([0-5])$'))
+    if index == nil then return end
+    g_current_table_type = index
+    show_landscape_selection()
 end
 
 function from_toggle_number_to_table_type(value)
-    -- Must follow the order of the toggles on main.xml
+    -- Must follow the landscape button IDs in main.xml
     if value == 0 then
         return 'grass'
     elseif value == 1 then
@@ -488,7 +444,6 @@ function on_wheel(player, value, id)
     end
     g_player_wheeling = player.color
 
-    UI.setAttribute('panel_wheel_bg', 'active', true)
     UI.setAttribute('panel_wheel', 'active', true)
     UI.setAttribute('button_move_forward', 'interactable', false)
     UI.setAttribute('button_wheel', 'interactable', false)
@@ -503,10 +458,7 @@ function preview_wheel(objs_if_first_time)
         return distance
     end
 
-    UI.setValue('text_wheeling',
-        string.format('Wheeling %2.1f degrees will cost %.3f BWs',
-            g_degrees_wheeling,
-            distance))
+    UI.setValue('text_wheeling', string.format('%.3f BW', distance))
     return distance
 end
 
@@ -517,7 +469,6 @@ function on_make_wheeling(player, value, id)
     g_current_wheel_newtransforms = nil
     g_player_wheeling = nil
 
-    UI.setAttribute('panel_wheel_bg', 'active', false)
     UI.setAttribute('panel_wheel', 'active', false)
     UI.setAttribute('button_move_forward', 'interactable', true)
     UI.setAttribute('button_wheel', 'interactable', true)
@@ -532,7 +483,6 @@ function on_cancel_wheeling(player, value, id)
     g_current_wheel_newtransforms = nil
     g_player_wheeling = nil
 
-    UI.setAttribute('panel_wheel_bg', 'active', false)
     UI.setAttribute('panel_wheel', 'active', false)
     UI.setAttribute('button_move_forward', 'interactable', true)
     UI.setAttribute('button_wheel', 'interactable', true)
@@ -548,9 +498,13 @@ function on_rotation_wheel(player, value, id)
 end
 
 function on_rotation_wheel_ui(value)
-    g_degrees_wheeling = value
+    g_degrees_wheeling = tonumber(value)
+    -- Map the 0 and 90 degree ticks to the ends of the 432-unit printed line.
+    local x = 432 * g_degrees_wheeling / 90 - 216
+    UI.setAttribute('wheel_diamond', 'offsetXY', string.format('%.1f -7', x))
+    UI.setValue('wheel_angle', string.format('%d°', g_degrees_wheeling))
     Wait.frames(function()
-        UI.setAttribute('slider_wheel_rotation', 'value', value)
+        UI.setAttribute('slider_wheel_rotation', 'value', g_degrees_wheeling)
     end, 1)
 end
 
@@ -576,7 +530,7 @@ end
 
 
 function from_toggle_number_to_orientation(value)
-    -- Must follow the order of the toggles on main.xml
+    -- Match the order of the pivot toggles in main.xml.
     if value == 0 then
         return 'left'
     elseif value == 1 then
@@ -590,14 +544,6 @@ end
 g_snap_mode_enabled = true
 function on_toggle_snapping(player, value, id)
     g_snap_mode_enabled = value == "True"
-
-    if g_snap_mode_enabled then
-        UI.setValue('toggle_snapping', 'Snap bases')
-        UI.setAttribute('toggle_snapping', 'text', 'Snap bases')
-    else
-        UI.setValue('toggle_snapping', 'Do not snap bases')
-        UI.setAttribute('toggle_snapping', 'text', 'Do not snap bases')
-    end
 
     -- Make it consistent for all players
     Logger.debug('Adding coroutine on_toggle_snapping')

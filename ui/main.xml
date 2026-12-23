@@ -1,277 +1,180 @@
-<!-- TODO Add more buttons and prettify -->
-
-<Panel id="panel_dba_orders_bg" width="230" height="400" rectAlignment="MiddleRight" color="#00000000" raycastTarget="true">
-    <Image image="rightside_menu_bg_v2"></Image>
+<!-- Orders artwork is 3x the 230 x 400 layout. Static captions are printed on
+     the parchment. Keep native controls for interaction and live values. -->
+<Panel id="panel_dba_orders" width="230" height="400" rectAlignment="MiddleRight" color="#00000000" raycastTarget="true">
+    <!-- Keep the native drag area beneath the opaque, click-through parchment. -->
+    <Slider id="slider_BWs" width="190" height="20" offsetXY="0 113"
+        minValue="0" maxValue="4" value="2" onValueChanged="slider_BWs_changed" />
+    <Image id="panel_dba_orders_bg" image="orders_dba_v2" raycastTarget="false" />
+    <Image id="movement_diamond" image="orders_handle" width="18" height="18"
+        offsetXY="0 113" raycastTarget="false" />
+    <Button id="button_move_forward" width="194" height="32" offsetXY="0 87" onClick="move_bases"
+        colors="#FFFFFF00|#EAB34B35|#74370F55|#B7A58B96" fontSize="17" textAlignment="MiddleCenter" textColor="#FFF7DF">Move 2 BW</Button>
+    <Button id="button_wheel" width="194" height="28" offsetXY="0 51" onClick="on_wheel"
+        colors="#FFFFFF00|#EAB34B35|#74370F55|#B7A58B96" textColor="#00000000">Wheel group</Button>
+    <Button id="button_push_back" width="194" height="28" offsetXY="0 19" onClick="on_push_back"
+        colors="#FFFFFF00|#EAB34B35|#74370F55|#B7A58B96" textColor="#00000000">Push back column</Button>
+    <Button id="button_undo_move" width="93" height="28" offsetXY="-50.5 -13" onClick="on_undo_move"
+        colors="#FFFFFF00|#EAB34B35|#74370F55|#B7A58B96" textColor="#00000000">Undo</Button>
+    <Button id="button_redo_move" width="93" height="28" offsetXY="50.5 -13" onClick="on_redo_move"
+        colors="#FFFFFF00|#EAB34B35|#74370F55|#B7A58B96" textColor="#00000000">Redo</Button>
+    <Button id="button_spawn_table" width="194" height="28" offsetXY="0 -56" onClick="on_create_table_menu"
+        colors="#FFFFFF00|#EAB34B35|#74370F55|#B7A58B96" textColor="#00000000">Create table</Button>
+    <Button id="button_create_army" width="194" height="28" offsetXY="0 -88" onClick="create_army_options_menu"
+        colors="#FFFFFF00|#EAB34B35|#74370F55|#B7A58B96" textColor="#00000000">Deploy army</Button>
+    <Toggle id="toggle_zoc" width="194" height="22" offsetXY="0 -128" isOn="false"
+        toggleWidth="16" toggleHeight="16" colors="#F5E5C5|#FAD48F|#C3A370|#BBBBBB"
+        textColor="#00000000" onValueChanged="on_toggle_zoc">Show TZ</Toggle>
+    <Toggle id="toggle_deployment_lines" width="194" height="22" offsetXY="0 -151" isOn="false"
+        toggleWidth="16" toggleHeight="16" colors="#F5E5C5|#FAD48F|#C3A370|#BBBBBB"
+        textColor="#00000000" onValueChanged="on_toggle_deployment_lines">Show rulers</Toggle>
+    <Toggle id="toggle_snapping" width="194" height="22" offsetXY="0 -174" isOn="true"
+        toggleWidth="16" toggleHeight="16" colors="#F5E5C5|#FAD48F|#C3A370|#BBBBBB"
+        textColor="#00000000" onValueChanged="on_toggle_snapping">Snap bases</Toggle>
 </Panel>
-<Panel id="panel_dba_orders" width="230" height="400" color="#00000000" rectAlignment="MiddleRight" padding="30 0 30 30" raycastTarget="true">
-    <VerticalLayout>
-        <Slider id="slider_BWs" minValue="0" maxValue="4" value="2" colors="#00000000|#00000000|#00000000|#00000000" backgroundcolor="#FFFFFFF" onValueChanged="slider_BWs_changed"></Slider>
-        <Button id="button_move_forward" onClick="move_bases">Move 2 BW</Button>
-        <Button id="button_wheel" onClick="on_wheel">Wheel Group</Button>
-        <Button id="button_push_back" onClick="on_push_back">Push back Column</Button>
-        <HorizontalLayout>
-            <Button id="button_undo_move" onClick="on_undo_move">Undo</Button>
-            <Button id="button_redo_move" onClick="on_redo_move">Redo</Button>
-        </HorizontalLayout>
-        <Button id="button_spawn_table" onClick="on_create_table_menu">Spawn table</Button>
-        <Button id="button_create_army" onClick="create_army_options_menu">Deploy an army</Button>
-        <Toggle id="toggle_zoc" isOn="false" onValueChanged="on_toggle_zoc">Do not show TZ</Toggle>
-        <Toggle id="toggle_deployment_lines" isOn="false" onValueChanged="on_toggle_deployment_lines">Do not show rulers</Toggle>
-        <Toggle id="toggle_snapping" isOn="true" onValueChanged="on_toggle_snapping">Snap bases</Toggle>
-    </VerticalLayout>
+
+<!-- Click-through so dragging across the readout never intercepts the base. -->
+<Panel id="panel_current_movement" color="#00000000" width="330" height="60" rectAlignment="LowerCenter" offsetXY="0 116" active="false" raycastTarget="false">
+    <Image image="movement_manuscript" raycastTarget="false" />
+    <Text id="text_current_movement" width="138" height="40" offsetXY="83 0" fontSize="23" color="#291E16"
+        alignment="MiddleCenter" raycastTarget="false">0.000 BW</Text>
 </Panel>
 
-<!-- TODO Prettify -->
-<Panel id="panel_current_movement" color="#dddddd" width="400" height="70" rectAlignment="LowerCenter" offsetXY="0 200" active="false" raycastTarget="true">
-    <Text id="text_current_movement" fontSize="24">Current movement: 0 BWs</Text>
-</Panel>
-
-<Panel id="panel_dba_pip" width="260" height="100" color="#00000000" outline="#00000000" outlineSize="2" rectAlignment="LowerCenter" raycastTarget="true">
-    <Image image="pip_counter_bg"></Image>
-</Panel>
-<Panel id="panel_dba_pip_btns" width="400" height="100" color="#00000000" outline="#00000000" rectAlignment="LowerCenter" raycastTarget="true">
-    <HorizontalLayout>
-        <Panel ignoreLayout="true" width="120" height="100" position="-187 0">
-            <Image id="dead_red" image="skeleton0r"></Image>
-        </Panel>
-        <Text id="text_dead_red" showAnimation="Grow" ignoreLayout="true" fontSize="56" position="-191 -7" color="#A0081F">0</Text>
-
-        <Text id="text_pips_player_orange" showAnimation="Grow" ignoreLayout="true" fontSize="24" position="-55 5" color="#E9900C">1</Text>
-        <Text id="text_pips_player_yellow" showAnimation="Grow" ignoreLayout="true" fontSize="24" position="-55 -25" color="#DDFF00">1</Text>
-        <Text id="text_pips_player_red" showAnimation="Grow" ignoreLayout="true" fontSize="48" position="-88 5" color="#A0081F">1</Text>
-        <Button id="button_roll_red" ignoreLayout="true" position="-85 -30" width="40" height="30" onClick="on_roll_pips_red">Roll</Button>
-
-        <Button id="button_roll_blue" ignoreLayout="true" position="85 -30" width="40" height="30" onClick="on_roll_pips_blue">Roll</Button>
-        <Text id="text_pips_player_blue" showAnimation="Grow" ignoreLayout="true" fontSize="48" position="88 5" color="#2e82ec">1</Text>
-        <Text id="text_pips_player_green" showAnimation="Grow" ignoreLayout="true" fontSize="24" position="55 5" color="#21C51B">1</Text>
-        <Text id="text_pips_player_purple" showAnimation="Grow" ignoreLayout="true" fontSize="24" position="55 -25" color="#641EB3">1</Text>
-
-        <Panel ignoreLayout="true" width="120" height="100" position="187 0">
-            <Image id="dead_blue" image="skeleton0b"></Image>
-        </Panel>
-        <Text id="text_dead_blue" showAnimation="Grow" ignoreLayout="true" fontSize="56" position="191 -7" color="#2e82ec">0</Text>
-    </HorizontalLayout>
+<!-- Static labels and button outlines are part of the parchment.
+     The two loss images change independently in update_zone_value. -->
+<Panel id="panel_dba_pip" width="512" height="100" color="#00000000" rectAlignment="LowerCenter" raycastTarget="true">
+    <Image image="pip_manuscript" raycastTarget="false" />
+    <Panel id="panel_dba_pip_btns" width="512" height="100" color="#00000000">
+        <Image id="dead_red" image="skeleton0r" width="44" height="78" offsetXY="-221 0" raycastTarget="false" />
+        <Text id="text_dead_red" width="52" height="48" offsetXY="-174 -10" fontSize="34" color="#91201D" alignment="MiddleCenter" showAnimation="Grow" raycastTarget="false">0</Text>
+        <Text id="text_pips_player_red" width="30" height="48" offsetXY="-132 -10" fontSize="34" color="#91201D" alignment="MiddleCenter" showAnimation="Grow" raycastTarget="false">1</Text>
+        <Text id="text_pips_player_orange" width="19" height="23" offsetXY="-109 1" fontSize="17" color="#B14607" alignment="MiddleCenter" showAnimation="Grow" raycastTarget="false">1</Text>
+        <Text id="text_pips_player_yellow" width="19" height="23" offsetXY="-109 -21" fontSize="17" color="#927000" alignment="MiddleCenter" showAnimation="Grow" raycastTarget="false">1</Text>
+        <Button id="button_roll_red" offsetXY="-72 0" width="43" height="30" onClick="on_roll_pips_red"
+            colors="#FFFFFF00|#EAB34B35|#74370F55|#B7A58B96" textColor="#00000000">Roll</Button>
+        <Image id="dead_blue" image="skeleton0b" width="44" height="78" offsetXY="221 0" raycastTarget="false" />
+        <Text id="text_dead_blue" width="52" height="48" offsetXY="174 -10" fontSize="34" color="#193F83" alignment="MiddleCenter" showAnimation="Grow" raycastTarget="false">0</Text>
+        <Text id="text_pips_player_blue" width="30" height="48" offsetXY="132 -10" fontSize="34" color="#193F83" alignment="MiddleCenter" showAnimation="Grow" raycastTarget="false">1</Text>
+        <Text id="text_pips_player_green" width="19" height="23" offsetXY="109 1" fontSize="17" color="#146337" alignment="MiddleCenter" showAnimation="Grow" raycastTarget="false">1</Text>
+        <Text id="text_pips_player_purple" width="19" height="23" offsetXY="109 -21" fontSize="17" color="#672A86" alignment="MiddleCenter" showAnimation="Grow" raycastTarget="false">1</Text>
+        <Button id="button_roll_blue" offsetXY="72 0" width="43" height="30" onClick="on_roll_pips_blue"
+            colors="#FFFFFF00|#EAB34B35|#74370F55|#B7A58B96" textColor="#00000000">Roll</Button>
+    </Panel>
 </Panel>
 
 <Panel id="panel_dba_table_selection_bg" width="600" height="500" rectAlignment="MiddleCenter" active="false" raycastTarget="true">
-    <Image image="select_table_bg_v2"></Image>
+    <Image image="table_manuscript" raycastTarget="false" />
 </Panel>
-<Panel id="panel_dba_table_selection" width="600" height="500" rectAlignment="MiddleCenter" active="false" raycastTarget="true">
-    <TableLayout padding="100 100 120 80" cellSpacing="20">
-        <Row preferredHeight="40">
-            <Cell columnSpan="6" dontUseTableCellBackground="true">
-                <Text fontSize="20" alignment="MiddleLeft">Select the background for the table:</Text>
-            </Cell>
-        </Row>
-        <Row>
-            <Cell columnSpan="6" dontUseTableCellBackground="true">
-                <ToggleGroup id="togglegroup_table_type" onValueChanged="on_toggle_table_type">
-                    <TableLayout>
-                        <Row>
-                            <Cell dontUseTableCellBackground="true">
-                                <Toggle fontSize="16">Arable, Grass</Toggle>
-                            </Cell>
+<Panel id="panel_dba_table_selection" width="600" height="500" rectAlignment="MiddleCenter" color="#00000000" active="false" raycastTarget="true">
+    <!-- The selected caption covers the label printed below its landscape. -->
+    <Button id="landscape_0" width="168" height="116" offsetXY="-183 116" onClick="on_select_landscape"
+        colors="#FFFFFF00|#EAB34B35|#74370F55|#B7A58B96" textColor="#00000000">Grassland</Button>
+    <Image id="selected_landscape_0" image="table_choice_0" width="168" height="28" offsetXY="-183 72" active="true" raycastTarget="false" />
+    <Button id="landscape_1" width="168" height="116" offsetXY="0 116" onClick="on_select_landscape"
+        colors="#FFFFFF00|#EAB34B35|#74370F55|#B7A58B96" textColor="#00000000">Forest</Button>
+    <Image id="selected_landscape_1" image="table_choice_1" width="168" height="28" offsetXY="0 72" active="false" raycastTarget="false" />
+    <Button id="landscape_2" width="168" height="116" offsetXY="183 116" onClick="on_select_landscape"
+        colors="#FFFFFF00|#EAB34B35|#74370F55|#B7A58B96" textColor="#00000000">Jungle</Button>
+    <Image id="selected_landscape_2" image="table_choice_2" width="168" height="28" offsetXY="183 72" active="false" raycastTarget="false" />
+    <Button id="landscape_3" width="168" height="116" offsetXY="-183 -12" onClick="on_select_landscape"
+        colors="#FFFFFF00|#EAB34B35|#74370F55|#B7A58B96" textColor="#00000000">Hills</Button>
+    <Image id="selected_landscape_3" image="table_choice_3" width="168" height="28" offsetXY="-183 -56" active="false" raycastTarget="false" />
+    <Button id="landscape_4" width="168" height="116" offsetXY="0 -12" onClick="on_select_landscape"
+        colors="#FFFFFF00|#EAB34B35|#74370F55|#B7A58B96" textColor="#00000000">Desert</Button>
+    <Image id="selected_landscape_4" image="table_choice_4" width="168" height="28" offsetXY="0 -56" active="false" raycastTarget="false" />
+    <Button id="landscape_5" width="168" height="116" offsetXY="183 -12" onClick="on_select_landscape"
+        colors="#FFFFFF00|#EAB34B35|#74370F55|#B7A58B96" textColor="#00000000">Steppe</Button>
+    <Image id="selected_landscape_5" image="table_choice_5" width="168" height="28" offsetXY="183 -56" active="false" raycastTarget="false" />
 
-                            <Cell dontUseTableCellBackground="true">
-                                <Toggle fontSize="16">Forest</Toggle>
-                            </Cell>
-                            <Cell dontUseTableCellBackground="true">
-                                <Toggle fontSize="16">Tropical, Jungle</Toggle>
-                            </Cell>
-                        </Row>
-                        <Row>
-                            <Cell dontUseTableCellBackground="true">
-                                <Toggle fontSize="16">Hilly, Mountains</Toggle>
-                            </Cell>
-                            <Cell dontUseTableCellBackground="true">
-                                <Toggle fontSize="16">Dry, Desert</Toggle>
-                            </Cell>
-                            <Cell dontUseTableCellBackground="true">
-                                <Toggle fontSize="16">Steppe</Toggle>
-                            </Cell>
-                        </Row>
-                    </TableLayout>
-                </ToggleGroup>
-            </Cell>
-        </Row>
-        <Row>
-            <Cell columnSpan="3" dontUseTableCellBackground="true">
-                <Toggle id="toggle_double_dba" isOn="false" onValueChanged="on_toggle_table_double" fontSize="16">Big DBA</Toggle>
-            </Cell>
-            <Cell columnSpan="3" dontUseTableCellBackground="true">
-                <Toggle id="toggle_3dterrain" isOn="true" onValueChanged="on_toggle_3dterrain" fontSize="16">Use 3D terrain</Toggle>
-            </Cell>
-        </Row>
-        <Row>
-            <Cell columnSpan="2" dontUseTableCellBackground="true">
-                <Text fontSize="20" alignment="MiddleLeft">Table size:</Text>
-            </Cell>
-            <Cell columnSpan="4" dontUseTableCellBackground="true">
-                <ToggleGroup id="togglegroup_table_size" onValueChanged="on_toggle_table_size">
-                    <HorizontalLayout>
-                        <Toggle id="toggle_normalsize" isOn="false" fontSize="16">Small, 60x60</Toggle>
-                        <Toggle id="toggle_largesize" isOn="true" fontSize="16">Large, 80x80</Toggle>
-                    </HorizontalLayout>
-                </ToggleGroup>
-            </Cell>
-        </Row>
-        <Row preferredHeight="40">
-            <Cell columnSpan="2" dontUseTableCellBackground="true">
-                <Button columnSpan="2" fontSize="20" onClick="on_cancel_load_table">Cancel</Button>
-            </Cell>
-            <Cell columnSpan="2" dontUseTableCellBackground="true">
-                <!-- Filler -->
-            </Cell>
-            <Cell columnSpan="2" dontUseTableCellBackground="true">
-                <Button fontSize="20" onClick="on_load_table">Load</Button>
-            </Cell>
-        </Row>
-    </TableLayout>
+    <Panel width="348" height="26" offsetXY="93 -102" color="#00000000">
+        <ToggleGroup id="togglegroup_table_size" onValueChanged="on_toggle_table_size" allowSwitchOff="false">
+            <Toggle id="toggle_normalsize" width="126" offsetXY="-111 0" isOn="false" height="26" toggleWidth="17" toggleHeight="17" textColor="#00000000" colors="#F5E5C5|#FAD48F|#C3A370|#BBBBBB">60 × 60 cm</Toggle>
+            <Toggle id="toggle_largesize" width="126" offsetXY="111 0" isOn="true" height="26" toggleWidth="17" toggleHeight="17" textColor="#00000000" colors="#F5E5C5|#FAD48F|#C3A370|#BBBBBB">80 × 80 cm</Toggle>
+        </ToggleGroup>
+    </Panel>
+    <Toggle id="toggle_double_dba" width="126" offsetXY="-204 -143" isOn="false" onValueChanged="on_toggle_table_double"
+        height="26" toggleWidth="17" toggleHeight="17" textColor="#00000000" colors="#F5E5C5|#FAD48F|#C3A370|#BBBBBB">Big DBA</Toggle>
+    <Toggle id="toggle_3dterrain" width="126" offsetXY="204 -143" isOn="true" onValueChanged="on_toggle_3dterrain"
+        height="26" toggleWidth="17" toggleHeight="17" textColor="#00000000" colors="#F5E5C5|#FAD48F|#C3A370|#BBBBBB">3D terrain</Toggle>
+    <Button width="128" height="39" offsetXY="-203 -204" onClick="on_cancel_load_table"
+        colors="#FFFFFF00|#EAB34B35|#74370F55|#B7A58B96" textColor="#00000000">Cancel</Button>
+    <Button width="146" height="39" offsetXY="194 -204" onClick="on_load_table"
+        colors="#FFFFFF00|#EAB34B35|#74370F55|#B7A58B96" textColor="#00000000">Create table</Button>
 </Panel>
 
-<Panel id="panel_dba_troop_selection_bg" width="800" height="660" rectAlignment="MiddleCenter" active="false" raycastTarget="true">
-    <Image image="select_army_bg_v2"></Image>
+<Panel id="panel_dba_troop_selection_bg" width="800" height="596" rectAlignment="MiddleCenter" active="false" raycastTarget="true">
+    <Image id="army_parchment" image="army_manuscript" raycastTarget="false" />
 </Panel>
-<Panel id="panel_dba_troop_selection" width="800" height="650" rectAlignment="MiddleCenter" color="#00000000" active="false" raycastTarget="true">
-    <TableLayout padding="50 50 80 50 " cellSpacing="20">
-        <Row preferredHeight="40">
-            <Cell columnSpan="20" dontUseTableCellBackground="true">
-                <Toggle id="toggle_filter_modes" onValueChanged="on_filter_models" alignment="MiddleLeft" fontSize="16">Filter armies with models</Toggle>
-            </Cell>
-        </Row>
-        <Row preferredHeight="40">
-            <Cell columnSpan="3" dontUseTableCellBackground="true">
-                <Text fontSize="20" alignment="MiddleLeft">Book:</Text>
-            </Cell>
-            <Cell columnSpan="17" dontUseTableCellBackground="true">
-                <Dropdown id="dropdown_book" onValueChanged="on_book_selected" fontSize="20">
-                    <Option selected="true">Book I</Option>
-                    <Option>Book II</Option>
-                    <Option>Book III</Option>
-                    <Option>Book IV</Option>
-                </Dropdown>
-            </Cell>
-        </Row>
-        <Row preferredHeight="40">
-            <Cell columnSpan="3" dontUseTableCellBackground="true">
-                <Text fontSize="20" alignment="MiddleLeft">Army:</Text>
-            </Cell>
-            <Cell columnSpan="17" dontUseTableCellBackground="true">
-                <Dropdown id="dropdown_army" onValueChanged="on_army_selected" fontSize="16" scrollSensitivity="20">
-                    <Option selected="true">Army 1</Option>
-                    <Option>Army 2</Option>
-                    <Option>Army 3</Option>
-                    <Option>Army 4</Option>
-                </Dropdown>
-            </Cell>
-        </Row>
-        <Row preferredHeight="40">
-            <Cell columnSpan="3" dontUseTableCellBackground="true">
-                <Text fontSize="20" alignment="MiddleLeft">Player:</Text>
-            </Cell>
-            <Cell columnSpan="17" dontUseTableCellBackground="true">
-                <Dropdown id="dropdown_playercolor" onValueChanged="on_color_selected" fontSize="20">
-                    <Option selected="true">Red</Option>
-                    <Option>Blue</Option>
-                </Dropdown>
-            </Cell>
-        </Row>
-        <Row preferredHeight="40">
-            <Cell columnSpan="3" dontUseTableCellBackground="true">
-                <Text fontSize="20" alignment="MiddleLeft">Color:</Text>
-            </Cell>
-            <Cell columnSpan="17" dontUseTableCellBackground="true">
-                <Dropdown id="dropdown_command" onValueChanged="on_command_selected" fontSize="20">
-                    <Option selected="true">None</Option>
-                    <Option>Orange</Option>
-                    <Option>Yellow</Option>
-                    <Option>Green</Option>
-                    <Option>Purple</Option>
-                </Dropdown>
-            </Cell>
-        </Row>
-        <Row preferredHeight="40">
-            <Cell columnSpan="20" dontUseTableCellBackground="true">
-                <Text id="text_ag_terr" fontSize="20">Aggresiveness: 2, Terrain: Arable, Flat bases</Text>
-            </Cell>
-        </Row>
-        <Row>
-            <Cell columnSpan="20" dontUseTableCellBackground="true">
-                <VerticalScrollView color="#00000000" verticalScrollbarVisibility="AutoHide">
-                    <Text id="text_authors" alignment="UpperLeft" fontSize="16" contentSizeFitter="vertical">
-                      The authors of the models are:
-                      - Empire Swordsmen by Veer
-                      - Whatever by Example
-                      - Base 3
-                      - Base 4
-                      - Base 5
-                      - Base 6
-                      - Base 7
-                      - Base 8
-                      - Base 9
-                      - Base 10
-                      - Base 11
-                      - Base 12
-                  </Text>
-                </VerticalScrollView>
-            </Cell>
-        </Row>
-        <Row preferredHeight="40">
-            <Cell columnSpan="5" dontUseTableCellBackground="true">
-                <Button columnSpan="2" fontSize="20" onClick="on_cancel_load_army">Cancel</Button>
-            </Cell>
-            <Cell columnSpan="11" dontUseTableCellBackground="true">
-                <!-- Filler -->
-            </Cell>
-            <Cell columnSpan="4" dontUseTableCellBackground="true">
-                <Button columnSpan="1" fontSize="20" onClick="on_load_army">Load</Button>
-            </Cell>
-        </Row>
-    </TableLayout>
+<Panel id="panel_dba_troop_selection" width="800" height="596" rectAlignment="MiddleCenter" color="#00000000" active="false" raycastTarget="true">
+    <!-- The controls stay anchored to the scribe when the credits expand. -->
+    <Panel width="800" height="596" rectAlignment="UpperCenter" color="#00000000">
+        <Image id="selected_book_I" image="army_book_1" width="176" height="40" offsetXY="-264 160" active="true" raycastTarget="false" />
+        <Button id="army_book_I" width="176" height="40" offsetXY="-264 160" onClick="on_book_selected"
+            colors="#FFFFFF00|#EAB34B35|#74370F55|#B7A58B96" textColor="#00000000">Book I</Button>
+        <Image id="selected_book_II" image="army_book_2" width="176" height="40" offsetXY="-88 160" active="false" raycastTarget="false" />
+        <Button id="army_book_II" width="176" height="40" offsetXY="-88 160" onClick="on_book_selected"
+            colors="#FFFFFF00|#EAB34B35|#74370F55|#B7A58B96" textColor="#00000000">Book II</Button>
+        <Image id="selected_book_III" image="army_book_3" width="176" height="40" offsetXY="88 160" active="false" raycastTarget="false" />
+        <Button id="army_book_III" width="176" height="40" offsetXY="88 160" onClick="on_book_selected"
+            colors="#FFFFFF00|#EAB34B35|#74370F55|#B7A58B96" textColor="#00000000">Book III</Button>
+        <Image id="selected_book_IV" image="army_book_4" width="176" height="40" offsetXY="264 160" active="false" raycastTarget="false" />
+        <Button id="army_book_IV" width="176" height="40" offsetXY="264 160" onClick="on_book_selected"
+            colors="#FFFFFF00|#EAB34B35|#74370F55|#B7A58B96" textColor="#00000000">Book IV</Button>
+        <Toggle id="toggle_filter_modes" width="340" height="26" offsetXY="-182 114" toggleWidth="18" toggleHeight="18"
+            onValueChanged="on_filter_models" textColor="#00000000" colors="#F5E5C5|#FAD48F|#C3A370|#BBBBBB">Only armies with models</Toggle>
+        <!-- The parchment already provides the field fill and border. Hide the stock bevel. -->
+        <Dropdown id="dropdown_army" width="700" offsetXY="0 39" onValueChanged="on_army_selected" scrollSensitivity="20" height="40" fontSize="17" textColor="#291E16"
+            colors="#FFFFFF00|#EAB34B22|#74370F33|#B7A58B66" dropdownBackgroundColor="#FFF9E6" arrowColor="#603719">
+            <Option selected="true">Choose army</Option>
+        </Dropdown>
+        <Text id="army_aggression" width="56" height="50" offsetXY="-212 -31" fontSize="19" color="#291E16" />
+        <Text id="army_terrain" width="230" height="58" offsetXY="32 -31" fontSize="17" color="#291E16" />
+        <Text id="army_bases" width="96" height="50" offsetXY="291 -31" fontSize="18" color="#291E16" />
+        <Dropdown id="dropdown_playercolor" width="336" offsetXY="-182 -126" onValueChanged="on_color_selected" height="40" fontSize="17" textColor="#291E16"
+            colors="#FFFFFF00|#EAB34B22|#74370F33|#B7A58B66" dropdownBackgroundColor="#FFF9E6" arrowColor="#603719">
+            <Option selected="true">Red</Option>
+            <Option>Blue</Option>
+        </Dropdown>
+        <Dropdown id="dropdown_command" width="336" offsetXY="182 -126" onValueChanged="on_command_selected" height="40" fontSize="17" textColor="#291E16"
+            colors="#FFFFFF00|#EAB34B22|#74370F33|#B7A58B66" dropdownBackgroundColor="#FFF9E6" arrowColor="#603719">
+            <Option selected="true">None</Option>
+            <Option>Orange</Option>
+            <Option>Yellow</Option>
+            <Option>Green</Option>
+            <Option>Purple</Option>
+        </Dropdown>
+        <Button id="toggle_model_credits" width="704" height="44" offsetXY="0 -190" onClick="on_toggle_model_credits"
+            colors="#FFFFFF00|#EAB34B35|#74370F55|#B7A58B96" textColor="#00000000">Model credits</Button>
+    </Panel>
+    <Panel id="army_credit_panel" rectAlignment="UpperCenter" offsetXY="0 -510" width="704" height="84" active="false" color="#00000000">
+        <VerticalScrollView color="#00000000" verticalScrollbarVisibility="AutoHide" scrollSensitivity="20">
+            <Text id="text_authors" color="#291E16" alignment="UpperLeft" fontSize="15" contentSizeFitter="vertical">Model credits</Text>
+        </VerticalScrollView>
+    </Panel>
+    <Button width="132" height="40" rectAlignment="LowerCenter" offsetXY="-286 26" onClick="on_cancel_load_army"
+        colors="#FFFFFF00|#EAB34B35|#74370F55|#B7A58B96" textColor="#00000000">Cancel</Button>
+    <Button width="166" height="40" rectAlignment="LowerCenter" offsetXY="269 26" onClick="on_load_army"
+        colors="#FFFFFF00|#EAB34B35|#74370F55|#B7A58B96" textColor="#00000000">Deploy army</Button>
 </Panel>
 
-<Panel id="panel_wheel_bg" width="450" height="250" rectAlignment="LowerCenter" active="false" raycastTarget="true" >
-    <Image image="wheel_panel_bg"></Image>
-</Panel>
-<Panel id="panel_wheel" width="450" height="250" color="#00000000" rectAlignment="LowerCenter" active="false" raycastTarget="true" >
-    <TableLayout padding="30 30 30 30" cellSpacing="20">
-        <Row>
-            <Cell columnSpan="2" dontUseTableCellBackground="true">
-                <Text fontSize="16">Orientation:</Text>
-            </Cell>
-            <Cell columnSpan="4" dontUseTableCellBackground="true">
-                <ToggleGroup id="togglegroup_orientation" 
-                    onValueChanged="on_change_orientation_wheel">
-                    <HorizontalLayout>
-                        <Toggle id="toggle_wheel_left">Left</Toggle>
-                        <Toggle id="toggle_wheel_right">Right</Toggle>
-                    </HorizontalLayout>
-                </ToggleGroup>
-            </Cell>
-        </Row>
-        <Row>
-            <Cell columnSpan="2" dontUseTableCellBackground="true">
-                <Text fontSize="16">Degrees:</Text>
-            </Cell>
-            <Cell columnSpan="4" dontUseTableCellBackground="true">
-                <Slider id="slider_wheel_rotation" minValue="0" maxValue="90" wholeNumbers="true" value="0" colors="#00000000|#00000000|#00000000|#00000000" backgroundcolor="#FFFFFFF" onValueChanged="on_rotation_wheel"></Slider>
-            </Cell>
-        </Row>
-        <Row>
-            <Cell columnSpan="6" dontUseTableCellBackground="true">
-                <Text id="text_wheeling" fontSize="16">This will cost 0 BWs</Text>
-            </Cell>
-        </Row>
-        <Row>
-            <Cell columnSpan="2" dontUseTableCellBackground="true">
-                <Button columnSpan="2" fontSize="20" onClick="on_cancel_wheeling">Cancel</Button>
-            </Cell>
-            <Cell columnSpan="2" dontUseTableCellBackground="true">
-                <!-- Filler -->
-            </Cell>
-            <Cell columnSpan="2" dontUseTableCellBackground="true">
-                <Button columnSpan="1" fontSize="20" onClick="on_make_wheeling">Move</Button>
-            </Cell>
-        </Row>
-        </TableLayout>
+<Panel id="panel_wheel" width="512" height="228" color="#00000000" rectAlignment="LowerCenter" active="false" raycastTarget="true">
+    <!-- The native slider receives drags through the printed scale, as in Orders. -->
+    <Slider id="slider_wheel_rotation" width="452" height="20" offsetXY="0 -7"
+        minValue="0" maxValue="90" wholeNumbers="true" value="15" onValueChanged="on_rotation_wheel" />
+    <Image id="panel_wheel_bg" image="wheel_manuscript" raycastTarget="false" />
+    <Image id="wheel_diamond" image="orders_handle" width="18" height="18" offsetXY="-144 -7" raycastTarget="false" />
+
+    <Panel width="290" height="26" offsetXY="4 45" color="#00000000">
+        <ToggleGroup id="togglegroup_orientation" onValueChanged="on_change_orientation_wheel" allowSwitchOff="false">
+            <Toggle id="toggle_wheel_left" isOn="true" width="114" height="26" offsetXY="-88 0"
+                toggleWidth="17" toggleHeight="17" textColor="#00000000" colors="#F5E5C5|#FAD48F|#C3A370|#BBBBBB">Pivot left</Toggle>
+            <Toggle id="toggle_wheel_right" isOn="false" width="114" height="26" offsetXY="88 0"
+                toggleWidth="17" toggleHeight="17" textColor="#00000000" colors="#F5E5C5|#FAD48F|#C3A370|#BBBBBB">Pivot right</Toggle>
+        </ToggleGroup>
+    </Panel>
+    <Text id="wheel_angle" width="62" height="28" offsetXY="-67 -35" fontSize="18" color="#291E16" alignment="MiddleCenter" raycastTarget="false">15°</Text>
+    <Text id="text_wheeling" width="145" height="28" offsetXY="137 -35" fontSize="18" color="#291E16" alignment="MiddleLeft" raycastTarget="false">0.000 BW</Text>
+    <Button width="106" height="34" offsetXY="-174 -80" onClick="on_cancel_wheeling"
+        colors="#FFFFFF00|#EAB34B35|#74370F55|#B7A58B96" textColor="#00000000">Cancel</Button>
+    <Button width="118" height="34" offsetXY="168 -80" onClick="on_make_wheeling"
+        colors="#FFFFFF00|#EAB34B35|#74370F55|#B7A58B96" textColor="#00000000">Move</Button>
 </Panel>

@@ -389,19 +389,12 @@ end
 
 -- Helper function for find_ui_element
 function find_ui_element_in_element(root_element, id)
-    for k, v in pairs(root_element) do
-        if k == 'attributes' then
-            for kattr, vattr in pairs(v) do
-                if kattr == 'id' and vattr == id then
-                    return root_element
-                end
-            end
-        end
-        if k == 'children' then
-            return find_ui_element_list(v, id)
-        end
+    if root_element.attributes and root_element.attributes.id == id then
+        return root_element
     end
-    return nil
+    if root_element.children then
+        return find_ui_element_list(root_element.children, id)
+    end
 end
 
 -- Helper function for find_ui_element

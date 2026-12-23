@@ -89,7 +89,7 @@ function make_scenery_non_interactable()
 end
 
 function update()
-    BasePicker:check_picked_base()
+    BasePicker:check_picked_base('') -- The movement label is printed on the parchment.
 end
 
 function print_help()

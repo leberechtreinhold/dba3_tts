@@ -3,10 +3,43 @@ minus = http://cloud-3.steamusercontent.com/ugc/1022822971991491423/8ADFEF41D396
 
 minus_hover = http://cloud-3.steamusercontent.com/ugc/1022822971991492506/1C0A677E4CE18B7297F2299062AB982CEF0EE1DA/
 
-pip_counter_bg = http://cloud-3.steamusercontent.com/ugc/1022822971991493669/A0CC82FAE7ED60BE99B45F1C9D69024452A7F960/
 
 plus = http://cloud-3.steamusercontent.com/ugc/1022822971991494920/B1F91D3474B5667BFC294D5DC2DA24736F17BCE6/
 
 plus_hover = http://cloud-3.steamusercontent.com/ugc/1022822971991496094/C7FD18C721EB460F22519E5A46E75B62150FB19E/
 
 select_army_bg = http://cloud-3.steamusercontent.com/ugc/1022822971991497224/98CA8DCD3B75788570DB093F55AA39A2CF7B8A5D/
+
+orders_dba_v2 = https://steamusercontent-a.akamaihd.net/ugc/17631790551023906166/294606932F11833ACC5A719666879EF166C9AB3A/
+orders_handle = https://steamusercontent-a.akamaihd.net/ugc/10465709911756808523/E5B5A1C1C59B08C10BBA82370C4B222D0FB94B9A/
+
+pip_manuscript = https://steamusercontent-a.akamaihd.net/ugc/12072214178601980094/6676E5F1D78B4A0A2D9C68F33510398C660DF655/
+skeleton0r = https://steamusercontent-a.akamaihd.net/ugc/15208530415342239676/A19407C061161C5991BD6127E2F23C88CF7EB49A/
+skeleton0b = https://steamusercontent-a.akamaihd.net/ugc/9524423742566404107/4D369FE9629030BE04E3D119F062410BFF8BFC7D/
+skeleton1r = https://steamusercontent-a.akamaihd.net/ugc/13885415766645744007/F569F9BD366B8DBC523D2B6E626CAEB96D30BAF6/
+skeleton1b = https://steamusercontent-a.akamaihd.net/ugc/13430804966669598379/ADC95E786482EB4975DE0EF7CE691F43BDEAA08B/
+skeleton2r = https://steamusercontent-a.akamaihd.net/ugc/17821797570669710333/845CDCE34FC2B9C737B6ADABF61A1AE6B7D1811A/
+skeleton2b = https://steamusercontent-a.akamaihd.net/ugc/11048058436504910909/92F3428989EF9FFFF0D7737C8018E3117C27FAA2/
+skeleton3r = https://steamusercontent-a.akamaihd.net/ugc/9741171361627409639/FB7621B2655956611E2A53F37824DF602B3540FB/
+skeleton3b = https://steamusercontent-a.akamaihd.net/ugc/15482399668957158660/E1473060E76A3F6B3E2BC1A3BD4F004DC16B4A38/
+skeleton4r = https://steamusercontent-a.akamaihd.net/ugc/11336761730668731990/684307DC2DA707141E2FA01120DEFE95A97C6A9A/
+skeleton4b = https://steamusercontent-a.akamaihd.net/ugc/15208327586931383222/230CCD0293B7C588A0EAD6802707D97F923072DB/
+
+table_manuscript = https://steamusercontent-a.akamaihd.net/ugc/10819182059171546119/83F03A8C36278EBEE4C7D1AE454D8DB702D2F297/
+table_choice_0 = https://steamusercontent-a.akamaihd.net/ugc/13903718791255152120/AF5462C2B14B7E2573F2B886F1796943E82B1194/
+table_choice_1 = https://steamusercontent-a.akamaihd.net/ugc/17209104744587395984/E5D73A5D3F1D46E1E1D2142E475500ADFA29534E/
+table_choice_2 = https://steamusercontent-a.akamaihd.net/ugc/11851228589107360309/12C2BA26A72DC307656357254B6F38A6517FB247/
+table_choice_3 = https://steamusercontent-a.akamaihd.net/ugc/12270109942787703246/9770B684E2C0B567A4B12EF8C93979DCA9253546/
+table_choice_4 = https://steamusercontent-a.akamaihd.net/ugc/15176083476585430660/CCB9DA658A4EE7FBBECBB6C49C052B881D65F19C/
+table_choice_5 = https://steamusercontent-a.akamaihd.net/ugc/14830239179183480333/484D4D35F1A5950CB05FF71108F6FD0B96411829/
+
+army_manuscript = https://steamusercontent-a.akamaihd.net/ugc/15965506545711959481/085427453D71B86FDD997F661B53553667BC9487/
+army_credits = https://steamusercontent-a.akamaihd.net/ugc/10168691056431081890/1F306A26C267D256188582F4EB58B8B5EC446F40/
+army_book_1 = https://steamusercontent-a.akamaihd.net/ugc/14026070453455102624/5306BCA6571C42F2D9AB35B35723FC9A1D508CCB/
+army_book_2 = https://steamusercontent-a.akamaihd.net/ugc/12890598627681641111/B9EEBFE6E271D521C4DF4C97BEFA8F3660C7B0AD/
+army_book_3 = https://steamusercontent-a.akamaihd.net/ugc/16654995656957797418/46D9F9C5CF5C608394A707DF6BDCC6D3337618D5/
+army_book_4 = https://steamusercontent-a.akamaihd.net/ugc/10638318185656715275/16C1618FAF3726715D680992A31C57134440AC15/
+
+wheel_manuscript = https://steamusercontent-a.akamaihd.net/ugc/16442799124041848990/ED85C58E0B150197C776B694974ADF3CA3A1811C/
+
+movement_manuscript = https://steamusercontent-a.akamaihd.net/ugc/11737050975858231624/D75BADA2C32B43369DEFB2BD0C912C373D714508/
