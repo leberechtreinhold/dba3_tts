@@ -296,15 +296,30 @@ function on_toggle_deployment_lines(player, value, id)
     end)
 end
 
+local selected_landscape = 0
+local selected_size = 'large'
+
 local function show_landscape_selection()
     for i = 0, 5 do
-        UI.setAttribute('selected_landscape_' .. i, 'active', i == g_current_table_type)
+        UI.setAttribute('selected_landscape_' .. i, 'active', i == selected_landscape)
     end
 end
 
 function on_create_table_menu(player, value, id)
-    TerrainManager:set_use_3d_terrain(Settings.default_use_3d_terrain)
+    local obj = g_current_table and getObjectFromGUID(g_current_table)
     g_is_double_dba = false
+    if obj then
+        local size, big = get_table_configuration(obj)
+        if size then
+            g_current_table_size = size
+            g_is_double_dba = big
+        end
+    else
+        TerrainManager:set_use_3d_terrain(Settings.default_use_3d_terrain)
+    end
+    selected_landscape = g_current_table_type
+    selected_size = g_current_table_size
+    UI.setAttribute(selected_size == 'large' and 'toggle_largesize' or 'toggle_normalsize', 'isOn', true)
     UI.setAttribute('panel_dba_table_selection_bg', 'active', true)
     UI.setAttribute('panel_dba_table_selection_bg', 'visibility', player.color)
     show_landscape_selection()
@@ -318,11 +333,7 @@ end
 
 g_current_table_size = 'large'
 function on_toggle_table_size(player, value, id)
-    if value == "0" then
-        g_current_table_size = 'small'
-    else
-        g_current_table_size = 'large'
-    end
+    selected_size = value == "0" and 'small' or 'large'
 end
 
 g_is_double_dba = false
@@ -346,7 +357,7 @@ g_current_table_type = 0
 function on_select_landscape(player, value, id)
     local index = tonumber(id:match('^landscape_([0-5])$'))
     if index == nil then return end
-    g_current_table_type = index
+    selected_landscape = index
     show_landscape_selection()
 end
 
@@ -370,32 +381,24 @@ function from_toggle_number_to_table_type(value)
 end
 
 function on_load_table(player, value, id)
-    local type = from_toggle_number_to_table_type(g_current_table_type)
-
-    if tables[type] == nil then
-        type = 'grass'
-    end
-    local tex = tables[type]['table_tex']
-
-    local is_large = g_current_table_size == 'large'
-
-    if g_current_table == nil then
-        if g_is_double_dba then
-            spawn_table_obj(tables['model_double'], tex, is_large)
-        else
-            spawn_table_obj(tables['model'], tex, is_large)
+    local landscape = from_toggle_number_to_table_type(selected_landscape)
+    local textures = tables[landscape].table_tex
+    local obj = g_current_table and getObjectFromGUID(g_current_table)
+    if obj then
+        local size, big = get_table_configuration(obj)
+        if size ~= selected_size or big ~= g_is_double_dba then
+            Logger.warning('To change the background, match the current table size and Big DBA setting. Remove the table first to change its dimensions or model.')
+            return
         end
-        change_bases_to_terrain(type)
+        refresh_table_texture(obj, textures)
     else
-        Logger.warning('There\'s already a table spawned')
+        local model = g_is_double_dba and tables.model_double or tables.model
+        spawn_table_obj(model, textures, selected_size == 'large')
+        change_bases_to_terrain(landscape)
     end
-
-    UI.setAttribute('panel_dba_table_selection_bg', 'active', false)
-    UI.setAttribute('panel_dba_table_selection_bg', 'visibility', '')
-    UI.setAttribute('panel_dba_table_selection', 'active', false)
-    UI.setAttribute('panel_dba_table_selection', 'visibility', '')
-    UI.setAttribute('button_spawn_table', 'interactable', true)
-    UI.setAttribute('button_create_army', 'interactable', true)
+    g_current_table_type = selected_landscape
+    g_current_table_size = selected_size
+    on_cancel_load_table(player, value, id)
 end
 
 function on_cancel_load_table(player, value, id)

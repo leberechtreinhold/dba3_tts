@@ -367,11 +367,61 @@ function army_options(book, models_only)
 end
 
 g_current_table = nil
-function spawn_table_obj(model_url, texture_array_urls, is_large)
-    local tablescale = { x = 1, y = 1, z = 1}
-    if is_large then
-        tablescale = { x = 1.333, y = 1, z = 1.333}
+local large_table_scale = 1.333
+local reloading_table_guid
+
+-- Steam may rewrite the CDN host when a saved model is loaded.
+local function asset_key(url)
+    return url and (url:match('/ugc/(%d+/%x+)') or url)
+end
+
+function get_table_configuration(obj)
+    local custom = obj.getCustomObject()
+    if not custom or not custom.mesh then return end
+    local mesh = asset_key(custom.mesh)
+    local big = mesh == asset_key(tables.model_double)
+    if not big and mesh ~= asset_key(tables.model) then return end
+
+    local scale = obj.getScale()
+    local function matches(value, expected)
+        return math.abs(value - expected) < 0.0001
     end
+    if not matches(scale.y, 1) then return end
+    for size, factor in pairs({small = 1, large = large_table_scale}) do
+        if matches(scale.x, factor) and matches(scale.z, factor) then
+            return size, big
+        end
+    end
+end
+
+function refresh_table_texture(obj, textures)
+    local custom = obj.getCustomObject()
+    local choices = {}
+    for _, url in ipairs(textures) do
+        if asset_key(url) ~= asset_key(custom.diffuse) then
+            table.insert(choices, url)
+        end
+    end
+    if #choices == 0 then return end
+    custom.diffuse = choices[math.random(1, #choices)]
+    obj.setCustomObject(custom)
+
+    -- TTS reloads custom models via a destroy event. Keep the table's overlays.
+    local guid = obj.getGUID()
+    reloading_table_guid = guid
+    local refreshed = obj.reload()
+    g_current_table = refreshed.getGUID()
+    Wait.frames(function()
+        if reloading_table_guid == guid then reloading_table_guid = nil end
+        if refreshed.isDestroyed() then return end
+        refreshed.clearContextMenu()
+        add_context_menu_table(refreshed)
+    end, 1)
+end
+
+function spawn_table_obj(model_url, texture_array_urls, is_large)
+    local factor = is_large and large_table_scale or 1
+    local tablescale = { x = factor, y = 1, z = factor }
     local obj = spawnObject({
         type = 'Custom_Model',
         position = { x = 0, y = Settings.base_height_tabletop, z = 0},
@@ -541,6 +591,10 @@ end
 
 g_ignore_next_delete = {}
 function onObjectDestroy(dying_object)
+    if reloading_table_guid and dying_object.getGUID() == reloading_table_guid then
+        reloading_table_guid = nil
+        return
+    end
     local name = dying_object.getName()
     if g_ignore_next_delete[name] ~= nil then
         g_ignore_next_delete[name] = nil
