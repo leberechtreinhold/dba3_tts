@@ -19,7 +19,20 @@ Settings.unit_str = 'BW'
 Settings.format_precision = '%.3f'
 
 BasePicker = DBX.BasePicker:Create()
-DiceManager = DBX.DiceManager:Create()
+DiceManager = DBX.DiceManager:Create({
+    mesh = 'https://steamusercontent-a.akamaihd.net/ugc/17338494634160350075/9E4BEC84F7E210D926DDFFCA15FF8104A374BDFE/',
+    textures = {
+        red = 'https://steamusercontent-a.akamaihd.net/ugc/9324460624379762184/EABE11FADE11DB7EDF2806C892D222A03E34553F/',
+        yellow = 'https://steamusercontent-a.akamaihd.net/ugc/11471780573315745029/171993F164804716C6E629B139A327268E28DF96/',
+        orange = 'https://steamusercontent-a.akamaihd.net/ugc/11970520598741515968/6E2C985602D866301612F7E6C01B662BA16B3059/',
+        blue = 'https://steamusercontent-a.akamaihd.net/ugc/13150833597368541934/A142DE80AA684E1AFEE2BF209888B67321E17B68/',
+        green = 'https://steamusercontent-a.akamaihd.net/ugc/13489452368847315995/18323636B102862606C0243D7CD6425217437E3F/',
+        purple = 'https://steamusercontent-a.akamaihd.net/ugc/15056422483192400693/1CD5E22D1CD323BE51EF25D56DADB8862C45D1C4/',
+    },
+    specular_sharpness = 4.5,
+    specular_intensity = 0.115,
+    freshnel_strength = 0.025
+})
 TerrainManager = DBX.TerrainManager:Create()
 
 #include scripts/utilities_lua
