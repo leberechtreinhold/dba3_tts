@@ -3,44 +3,48 @@ tables = {
     model_double = 'http://cloud-3.steamusercontent.com/ugc/1305431405706422928/3B8EC0A721DC2B3FFE33E6AC889232AC1F6422C6/',
     grass = {
         table_tex = {
-            'http://cloud-3.steamusercontent.com/ugc/1305430198245030897/E1DA1B215F01693133663F2B9280D1FAFCE69FEF/',
-            'http://cloud-3.steamusercontent.com/ugc/1305430198245031459/D2FD0104821D1F7D640FFA7062DC8B6099C4AC67/'
+            'https://steamusercontent-a.akamaihd.net/ugc/10327147618195389544/2AF14222B732889D3F019E36000E66729BC0FA76/',
+            'https://steamusercontent-a.akamaihd.net/ugc/13480891785109319003/42763BD942178F018D384643CE9FF208B9D00BE5/'
         },
         red_player_base_tex = 'http://cloud-3.steamusercontent.com/ugc/1023950208130993477/140638216078134711C31175B985DD87613B45BA/',
         blue_player_base_tex = 'http://cloud-3.steamusercontent.com/ugc/1023950208130994569/CAF4640F5AB936973B6CAA23705E25A5558525C2/'
     },
     mountain = {
         table_tex = {
-            'http://cloud-3.steamusercontent.com/ugc/1305430198245036694/77C6A53211E15CC1748B60B81E57D034B8327042/'
+            'https://steamusercontent-a.akamaihd.net/ugc/11874782756557477291/DE5A17598FB62E53D49704FCC9AF204C3E93C831/',
+            'https://steamusercontent-a.akamaihd.net/ugc/11464724870672246116/F32E0054C9BBCE3E28BD40063FD638AC4BC62799/'
         },
         red_player_base_tex = 'http://cloud-3.steamusercontent.com/ugc/1023950208130990184/AD42C31C88F8FA7FBC83501CF519AACA80824E0B/',
         blue_player_base_tex = 'http://cloud-3.steamusercontent.com/ugc/1023950208130992843/870759902FA2A796DFEA2154EABF004739FCB24E/'
     },
     desert = {
         table_tex = {
-            'http://cloud-3.steamusercontent.com/ugc/1023950053147001338/5611385A6230432B6095F3065D321E456692FFC7/',
-            'http://cloud-3.steamusercontent.com/ugc/1305430981108549050/1A4F3654D852B78D0B73FC195342E3B6A4DA972F/'
+            'https://steamusercontent-a.akamaihd.net/ugc/15451869843160946711/9EA9DAD0BC76BCC838DB8EA69799483D62A1A279/',
+            'https://steamusercontent-a.akamaihd.net/ugc/18295766275836185068/2652853AAB6A591690AE119360D2152C5C1ED916/'
         },
         red_player_base_tex = 'http://cloud-3.steamusercontent.com/ugc/1023950208130996593/CC85EA87EF46E7DCB39D9B2957D05C562D5B6951/',
         blue_player_base_tex = 'http://cloud-3.steamusercontent.com/ugc/1056603883713324865/A1E0C30EB531BA8D3857564E25A56CCE9F380B27/'
     },
     forest = {
         table_tex = {
-            'http://cloud-3.steamusercontent.com/ugc/1305430198245036322/F300782DD75CB0E9FD1A2326D5CD5C411A57507A/'
+            'https://steamusercontent-a.akamaihd.net/ugc/17222966088989584794/6067DACED3EED90CB3E8E0BF37B89A9A49A5A75D/',
+            'https://steamusercontent-a.akamaihd.net/ugc/10683953035275113345/F81D244347E54F6484E401CFA1F6825B25A231A4/'
         },
         red_player_base_tex = 'http://cloud-3.steamusercontent.com/ugc/1023950208130995174/5268DB6142AF6C4F22F5EA71927D25F0399CCFB5/',
         blue_player_base_tex = 'http://cloud-3.steamusercontent.com/ugc/1023950208130995661/FA0883C15A8242DEF4A6DAE22DA78488DD1AC9A0/'
     },
     steppe = {
         table_tex = {
-            'http://cloud-3.steamusercontent.com/ugc/1305430198245037503/E7002045DC37FB5828A68252E4145EB0FCD95567/'
+            'https://steamusercontent-a.akamaihd.net/ugc/11890834002529609087/72418F3E0D25B2AFFFCE201FB6B9A1330A30A7E5/',
+            'https://steamusercontent-a.akamaihd.net/ugc/11450416507103014444/1F2BA29F26EC83074C2497F34CC7289BE4D07DAB/'
         },
         red_player_base_tex = 'http://cloud-3.steamusercontent.com/ugc/1023950208130988367/50A4CE146B9B22DAAEE7D3C34B790E3C9F33CCE2/',
         blue_player_base_tex = 'http://cloud-3.steamusercontent.com/ugc/1023950208130989559/E49949E1BDEA59856A823D38B4379E83412263C3/'
     },
     tropical = {
         table_tex = {
-            'http://cloud-3.steamusercontent.com/ugc/1305430198245037726/D7658DE335B6F38BBA93517011712867B3E647E3/'
+            'https://steamusercontent-a.akamaihd.net/ugc/9610035337788185332/F1A30C92EDDBEEE9A97C3890CB31C7D9F2D5A609/',
+            'https://steamusercontent-a.akamaihd.net/ugc/13908403901677545239/C37E4363D450765CB17240B5A744A83FDAB3755E/'
         },
         red_player_base_tex = 'http://cloud-3.steamusercontent.com/ugc/1023950208130995174/5268DB6142AF6C4F22F5EA71927D25F0399CCFB5/',
         blue_player_base_tex = 'http://cloud-3.steamusercontent.com/ugc/1023950208130995661/FA0883C15A8242DEF4A6DAE22DA78488DD1AC9A0/'
